@@ -48,7 +48,14 @@ const el = {
 
     resultado: document.getElementById("resultado"),
     cardContainer: document.getElementById("cardContainer"),
-    baixarCardBtn: document.getElementById("baixarCardBtn")
+    baixarCardBtn: document.getElementById("baixarCardBtn"),
+    progressoTexto: document.getElementById("progressoTexto"),
+    progressoContagem: document.getElementById("progressoContagem"),
+    pendencias: document.getElementById("pendencias"),
+    pendenciasTitulo: document.getElementById("pendenciasTitulo"),
+    painelRevisao: document.getElementById("painelRevisao"),
+    resumoRevisao: document.getElementById("resumoRevisao"),
+    notificacao: document.getElementById("notificacao")
 };
 
 
@@ -91,7 +98,14 @@ function inicializar() {
         el.nenhumConteudo,
         el.resultado,
         el.cardContainer,
-        el.baixarCardBtn
+        el.baixarCardBtn,
+        el.progressoTexto,
+        el.progressoContagem,
+        el.pendencias,
+        el.pendenciasTitulo,
+        el.painelRevisao,
+        el.resumoRevisao,
+        el.notificacao
     ];
 
     if (elementosEssenciais.some(elemento => !elemento)) {
@@ -152,8 +166,18 @@ function configurarEventos() {
     el.maior.addEventListener("input", validarOrdemPalavras);
     el.menor.addEventListener("input", validarOrdemPalavras);
 
-    // Atualização do progresso após qualquer mudança
-    el.form.addEventListener("change", atualizarBarra);
+    // Atualiza o progresso, limpa erros corrigidos e invalida uma revisão antiga.
+    el.form.addEventListener("input", (event) => {
+        limparErroDoCampo(event.target);
+        invalidarRevisao();
+        atualizarBarra();
+    });
+
+    el.form.addEventListener("change", (event) => {
+        limparErroDoCampo(event.target);
+        invalidarRevisao();
+        atualizarBarra();
+    });
 }
 
 
@@ -336,89 +360,51 @@ function toggleCapEspeciais() {
 ===================================================== */
 
 function atualizarBarra() {
-
-    const camposObrigatorios = [
-        el.nome,
-        el.data,
-        el.titulo,
-        el.user,
-        el.genero,
-        el.maior,
-        el.menor,
-        el.link
+    const itens = [
+        { nome: "Nome ou pseudônimo", completo: Boolean(el.nome.value.trim()) },
+        { nome: "Data de nascimento válida", completo: validarData(el.data.value) },
+        { nome: "Título do livro", completo: Boolean(el.titulo.value.trim()) },
+        { nome: "Usuário no Wattpad", completo: Boolean(el.user.value.trim()) },
+        { nome: "Gênero literário", completo: Boolean(el.genero.value.trim()) },
+        { nome: "Preferência de feedback", completo: Boolean(document.querySelector('input[name="feedback"]:checked')) },
+        { nome: "Conteúdo sensível", completo: Boolean(document.querySelector('.checkbox-group input[type="checkbox"]:checked')) },
+        { nome: "Capítulos especiais", completo: Boolean(document.querySelector('input[name="possuiEspeciais"]:checked')) },
+        { nome: "Maior capítulo", completo: validarNumeroPositivo(el.maior.value) },
+        { nome: "Menor capítulo", completo: validarNumeroPositivo(el.menor.value) },
+        { nome: "Link da obra", completo: Boolean(el.link.value.trim() && el.link.checkValidity()) }
     ];
 
-    let total = camposObrigatorios.length;
-    let preenchidos = 0;
-
-    camposObrigatorios.forEach(campo => {
-
-        if (campo.value.trim() && campo.checkValidity()) {
-            preenchidos++;
-        }
+    if (el.outroCheck.checked) itens.push({
+        nome: "Especificação do outro conteúdo",
+        completo: Boolean(el.outroTexto.value.trim())
     });
 
-    // Feedback
-    total++;
+    const especiais = document.querySelector('input[name="possuiEspeciais"]:checked');
+    if (especiais?.value === "Sim") itens.push({
+        nome: "Quais são os capítulos especiais",
+        completo: Boolean(el.capEspeciais.value.trim())
+    });
 
-    if (document.querySelector('input[name="feedback"]:checked')) {
-        preenchidos++;
-    }
-
-    // Conteúdo sensível
-    total++;
-
-    if (document.querySelector(
-        '.checkbox-group input[type="checkbox"]:checked'
-    )) {
-        preenchidos++;
-    }
-
-    // Capítulos especiais
-    total++;
-
-    if (document.querySelector(
-        'input[name="possuiEspeciais"]:checked'
-    )) {
-        preenchidos++;
-    }
-
-    // Campo condicional: Outro
-    if (el.outroCheck.checked) {
-
-        total++;
-
-        if (el.outroTexto.value.trim()) {
-            preenchidos++;
-        }
-    }
-
-    // Campo condicional: capítulos especiais
-    const especiais = document.querySelector(
-        'input[name="possuiEspeciais"]:checked'
-    );
-
-    if (especiais?.value === "Sim") {
-
-        total++;
-
-        if (el.capEspeciais.value.trim()) {
-            preenchidos++;
-        }
-    }
-
-    const porcentagem = Math.round(
-        (preenchidos / total) * 100
-    );
+    const preenchidos = itens.filter(item => item.completo).length;
+    const pendentes = itens.filter(item => !item.completo);
+    const porcentagem = Math.round((preenchidos / itens.length) * 100);
 
     el.progresso.style.width = `${porcentagem}%`;
+    el.barra.setAttribute("aria-valuenow", porcentagem);
+    el.progressoTexto.textContent = `${porcentagem}% concluído`;
+    el.progressoContagem.textContent = `${preenchidos} de ${itens.length} itens`;
+    el.pendenciasTitulo.textContent = pendentes.length
+        ? "Ainda falta preencher:"
+        : "Tudo pronto! Seu cadastro está completo.";
 
-    el.barra.setAttribute(
-        "aria-valuenow",
-        porcentagem
-    );
+    el.pendencias.replaceChildren();
+    const lista = pendentes.length ? pendentes.map(item => item.nome) : ["Você já pode revisar sua ficha."];
+    lista.forEach(nome => {
+        const li = document.createElement("li");
+        li.textContent = nome;
+        el.pendencias.appendChild(li);
+    });
 }
-
 
 /* =====================================================
    10. UTILITÁRIOS
@@ -572,147 +558,117 @@ function validarOrdemPalavras() {
    13. VALIDAÇÃO GERAL
 ===================================================== */
 
+function limparErros() {
+    el.form.querySelectorAll(".mensagem-erro").forEach(item => item.remove());
+    el.form.querySelectorAll('[aria-invalid="true"]').forEach(item => item.removeAttribute("aria-invalid"));
+    el.form.querySelectorAll(".campo-com-erro").forEach(item => item.classList.remove("campo-com-erro"));
+}
+
+function limparErroDoCampo(campo) {
+    const grupo = campo.closest(".campo");
+    if (!grupo) return;
+    grupo.querySelector(".mensagem-erro")?.remove();
+    grupo.classList.remove("campo-com-erro");
+    grupo.querySelectorAll('[aria-invalid="true"]').forEach(item => item.removeAttribute("aria-invalid"));
+}
+
+function adicionarErro(elemento, mensagem) {
+    if (!elemento) return;
+    const grupo = elemento.closest(".campo") || elemento.parentElement;
+    if (!grupo) return;
+    grupo.classList.add("campo-com-erro");
+    elemento.setAttribute("aria-invalid", "true");
+    let aviso = grupo.querySelector(".mensagem-erro");
+    if (!aviso) {
+        aviso = document.createElement("span");
+        aviso.className = "mensagem-erro";
+        aviso.setAttribute("role", "alert");
+        grupo.appendChild(aviso);
+    }
+    aviso.textContent = mensagem;
+}
+
 function validarFormulario() {
-
-    const camposObrigatorios = [
-        el.nome,
-        el.data,
-        el.titulo,
-        el.user,
-        el.genero,
-        el.maior,
-        el.menor,
-        el.link
-    ];
-
-    for (const campo of camposObrigatorios) {
-
+    limparErros();
+    validarOrdemPalavras();
+    const erros = [];
+    const obrigatorio = (campo, mensagem) => {
         if (!campo.value.trim()) {
-
-            campo.focus();
-
-            alert("Preencha todos os campos obrigatórios 🌹");
-
-            return false;
+            adicionarErro(campo, mensagem);
+            erros.push(campo);
         }
+    };
+
+    obrigatorio(el.nome, "Informe seu nome ou pseudônimo.");
+    if (el.nome.value.trim() && !validarNomeCompleto(el.nome.value)) {
+        adicionarErro(el.nome, "Use pelo menos 2 caracteres.");
+        erros.push(el.nome);
+    }
+    obrigatorio(el.data, "Informe sua data de nascimento.");
+    if (el.data.value.trim() && !validarData(el.data.value)) {
+        adicionarErro(el.data, "Data inválida. Utilize dd/mm/aaaa.");
+        erros.push(el.data);
+    }
+    obrigatorio(el.titulo, "Informe o título do livro.");
+    obrigatorio(el.user, "Informe seu usuário no Wattpad.");
+    obrigatorio(el.genero, "Informe o gênero literário.");
+
+    if (!document.querySelector('input[name="feedback"]:checked')) {
+        const campo = document.querySelector('input[name="feedback"]');
+        adicionarErro(campo, "Selecione Sim ou Não.");
+        erros.push(campo);
+    }
+    if (!document.querySelector('.checkbox-group input[type="checkbox"]:checked')) {
+        adicionarErro(el.nenhumConteudo, 'Selecione uma categoria ou marque "Nenhum".');
+        erros.push(el.nenhumConteudo);
+    }
+    if (el.outroCheck.checked && !el.outroTexto.value.trim()) {
+        adicionarErro(el.outroTexto, "Descreva o outro conteúdo sensível.");
+        erros.push(el.outroTexto);
     }
 
-    if (!validarNomeCompleto(el.nome.value)) {
-
-        el.nome.focus();
-
-        alert("Informe um nome ou pseudônimo com pelo menos 2 caracteres.");
-
-        return false;
-    }
-
-    if (!validarData(el.data.value)) {
-
-        el.data.focus();
-
-        alert("Data inválida 🌫️ Utilize dd/mm/aaaa.");
-
-        return false;
-    }
-
-    const feedbackSelecionado = document.querySelector(
-        'input[name="feedback"]:checked'
-    );
-
-    if (!feedbackSelecionado) {
-        document.querySelector('input[name="feedback"]')?.focus();
-
-        alert("Selecione sua preferência de feedback.");
-
-        return false;
-    }
-
-    const conteudoSelecionado = document.querySelector(
-        '.checkbox-group input[type="checkbox"]:checked'
-    );
-
-    if (!conteudoSelecionado) {
-
-        alert("Selecione uma opção de conteúdo sensível, incluindo Nenhum.");
-
-        return false;
-    }
-
-    if (
-        el.outroCheck.checked &&
-        !el.outroTexto.value.trim()
-    ) {
-
-        el.outroTexto.focus();
-
-        alert("Descreva o outro conteúdo sensível.");
-
-        return false;
-    }
-
-    const especiais = document.querySelector(
-        'input[name="possuiEspeciais"]:checked'
-    );
-
+    const especiais = document.querySelector('input[name="possuiEspeciais"]:checked');
     if (!especiais) {
-
-        alert("Informe se sua obra possui capítulos especiais.");
-
-        return false;
+        const campo = document.querySelector('input[name="possuiEspeciais"]');
+        adicionarErro(campo, "Informe se sua obra possui capítulos especiais.");
+        erros.push(campo);
+    } else if (especiais.value === "Sim" && !el.capEspeciais.value.trim()) {
+        adicionarErro(el.capEspeciais, "Informe quais são os capítulos especiais.");
+        erros.push(el.capEspeciais);
     }
 
-    if (
-        especiais.value === "Sim" &&
-        !el.capEspeciais.value.trim()
-    ) {
-
-        el.capEspeciais.focus();
-
-        alert("Informe quais são os capítulos especiais.");
-
-        return false;
+    obrigatorio(el.maior, "Informe a quantidade de palavras do maior capítulo.");
+    obrigatorio(el.menor, "Informe a quantidade de palavras do menor capítulo.");
+    if (el.maior.value && !validarNumeroPositivo(el.maior.value)) {
+        adicionarErro(el.maior, "Informe um número inteiro positivo.");
+        erros.push(el.maior);
+    }
+    if (el.menor.value && !validarNumeroPositivo(el.menor.value)) {
+        adicionarErro(el.menor, "Informe um número inteiro positivo.");
+        erros.push(el.menor);
+    }
+    if (validarNumeroPositivo(el.maior.value) && validarNumeroPositivo(el.menor.value) &&
+        Number(el.menor.value) > Number(el.maior.value)) {
+        adicionarErro(el.menor, "O menor capítulo não pode ser maior que o maior.");
+        erros.push(el.menor);
     }
 
-    if (!validarNumeroPositivo(el.maior.value) ||
-        !validarNumeroPositivo(el.menor.value)) {
-
-        el.maior.focus();
-
-        alert("Informe quantidades de palavras inteiras e positivas.");
-
-        return false;
-    }
-
-    const maior = Number(el.maior.value);
-    const menor = Number(el.menor.value);
-
-    if (menor > maior) {
-
-        el.menor.focus();
-
-        alert("O menor capítulo não pode ser maior que o maior.");
-
-        return false;
-    }
-
-    // Verifica URL.
-    try {
-
-        const url = new URL(el.link.value);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-            throw new Error("Protocolo inválido");
+    obrigatorio(el.link, "Informe o link da obra.");
+    if (el.link.value.trim()) {
+        try {
+            const url = new URL(el.link.value.trim());
+            if (!["http:", "https:"].includes(url.protocol)) throw new Error("Protocolo inválido");
+        } catch {
+            adicionarErro(el.link, "Informe um endereço válido iniciado por http:// ou https://.");
+            erros.push(el.link);
         }
-
-    } catch {
-
-        el.link.focus();
-
-        alert("Informe um link válido para sua obra.");
-
-        return false;
     }
 
+    if (erros.length) {
+        erros[0].focus({ preventScroll: true });
+        erros[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+    }
     return true;
 }
 
@@ -887,6 +843,53 @@ function montarMensagem() {
 *S/a:*`);
 }
 
+function invalidarRevisao() {
+    if (!el.painelRevisao.hidden) el.painelRevisao.hidden = true;
+}
+
+function iniciarRevisao() {
+    if (!validarFormulario()) return;
+    const linhas = [
+        ["Nome", el.nome.value.trim()],
+        ["Data de nascimento", el.data.value.trim()],
+        ["Título da obra", el.titulo.value.trim()],
+        ["Usuário no Wattpad", el.user.value.trim()],
+        ["Gênero", el.genero.value.trim()],
+        ["Conteúdo sensível", getCheckboxes()],
+        ["Gatilhos e desconfortos", el.gatilhos.value.trim() || "Não informado"],
+        ["Participa de feedbacks", getFeedback()],
+        ["Capítulos especiais", getCapEspeciais()],
+        ["Maior capítulo", el.maior.value],
+        ["Menor capítulo", el.menor.value],
+        ["Média estimada", calcularMedia(el.maior.value, el.menor.value)],
+        ["Link da obra", el.link.value.trim()]
+    ];
+    el.resumoRevisao.replaceChildren();
+    linhas.forEach(([rotulo, valor]) => {
+        const linha = document.createElement("div");
+        linha.className = "revisao-linha";
+        const titulo = document.createElement("strong");
+        titulo.textContent = rotulo;
+        const conteudo = document.createElement("span");
+        conteudo.textContent = valor;
+        linha.append(titulo, conteudo);
+        el.resumoRevisao.appendChild(linha);
+    });
+    el.painelRevisao.hidden = false;
+    el.painelRevisao.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function voltarEditar() {
+    el.painelRevisao.hidden = true;
+    el.form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function mostrarNotificacao(mensagem, tipo = "sucesso") {
+    el.notificacao.textContent = mensagem;
+    el.notificacao.className = `notificacao notificacao--${tipo}`;
+    el.notificacao.hidden = false;
+}
+
 /* =====================================================
    18. CÓPIA DA FICHA
 ===================================================== */
@@ -938,10 +941,9 @@ async function gerar() {
 
     if (estado.gerando) return;
 
-    validarOrdemPalavras();
-
     if (!validarFormulario()) return;
 
+    el.painelRevisao.hidden = true;
     estado.gerando = true;
 
     const botao = el.form.querySelector(".acoes button");
@@ -983,13 +985,15 @@ async function gerar() {
         const copiado = await copiarTexto(mensagemFinal);
 
         if (copiado) {
-            alert("Ficha gerada e copiada! 🌹");
+            mostrarNotificacao("Ficha gerada e copiada com sucesso! 🌹");
         } else {
-            alert(
-                "Ficha gerada! Não foi possível copiá-la automaticamente. " +
-                "Você ainda pode selecionar e copiar o texto exibido. 🌫️"
+            mostrarNotificacao(
+                "Ficha gerada! Não foi possível copiar automaticamente. Selecione o texto exibido para copiar.",
+                "aviso"
             );
         }
+
+        el.resultado.scrollIntoView({ behavior: "smooth", block: "start" });
 
     } catch (erro) {
 
