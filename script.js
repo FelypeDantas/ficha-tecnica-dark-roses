@@ -433,6 +433,12 @@ function limparEspacosFinais(texto) {
         .trim();
 }
 
+function normalizarPontuacao(texto) {
+
+    // Remove espaços acidentais antes da pontuação na mensagem gerada.
+    return texto.replace(/[ \t]+([.,;!?])/g, "$1");
+}
+
 
 function validarNomeCompleto(nome) {
 
@@ -863,7 +869,7 @@ function montarMensagem() {
         `Menor capítulo: ${el.menor.value} / ` +
         `Média padrão: ${mediaCalculada}`;
 
-    return `*🌫️🌹${el.nome.value.trim()}🌹🌫️*
+    return normalizarPontuacao(`*🌫️🌹${el.nome.value.trim()}🌹🌫️*
 *🌹 Data de Nascimento:* ${el.data.value}
 *🌫️ Título do Livro:* ${el.titulo.value.trim()}
 *🌹 Usuário no Wattpad :* ${el.user.value}
@@ -878,7 +884,7 @@ function montarMensagem() {
 *🌫️ NÃO PREENCHA 🌫️*
 *Bônus Q/L:* 
 *Q/Cc:* 
-*S/a:*`;
+*S/a:*`);
 }
 
 /* =====================================================
