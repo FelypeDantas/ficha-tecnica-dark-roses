@@ -1556,3 +1556,81 @@ input[type="radio"]:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* =====================================================
+   32. EXPERIÊNCIA DE PREENCHIMENTO
+===================================================== */
+.navegacao-etapas {
+    position: sticky; top: 8px; z-index: 20;
+    display: flex; gap: 7px; margin: 0 0 20px; padding: 8px;
+    overflow-x: auto; background: rgba(16, 13, 16, 0.94);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    backdrop-filter: blur(14px); scrollbar-width: thin;
+}
+.navegacao-etapas a {
+    flex: 0 0 auto; padding: 8px 11px; color: var(--text-secondary);
+    text-decoration: none; font-size: 12px; border-radius: 7px;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+.navegacao-etapas a:hover, .navegacao-etapas a:focus-visible {
+    color: var(--text); background: var(--surface-hover); outline: 1px solid var(--primary-light);
+}
+.progresso-cabecalho {
+    display: flex; justify-content: space-between; gap: 12px;
+    margin-bottom: 9px; color: var(--text-secondary); font-size: 12px;
+}
+.progresso-cabecalho strong { color: var(--primary-light); }
+.pendencias-container {
+    margin-top: 12px; padding: 12px 14px; background: rgba(255,255,255,.025);
+    border: 1px solid var(--border); border-radius: var(--radius);
+}
+.pendencias-container p { margin: 0 0 6px; color: var(--text); font-size: 12px; font-weight: 650; }
+.pendencias-container ul {
+    display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; padding-left: 17px;
+    color: var(--text-muted); font-size: 11px;
+}
+.campo-com-erro input:not([type="checkbox"]):not([type="radio"]) {
+    border-color: #d94b63; box-shadow: 0 0 0 3px rgba(217,75,99,.12);
+}
+.mensagem-erro { display: block; margin-top: 6px; color: #ff8294; font-size: 12px; line-height: 1.45; }
+.painel-revisao {
+    margin-top: 24px; padding: 22px; background: rgba(255,255,255,.025);
+    border: 1px solid var(--primary); border-radius: var(--radius-lg);
+    box-shadow: 0 0 25px var(--glow); scroll-margin-top: 20px;
+}
+.revisao-cabecalho h2 { margin: 0 0 6px; color: var(--primary-light); font-size: 19px; }
+.revisao-cabecalho p { margin: 0 0 18px; color: var(--text-secondary); font-size: 13px; }
+.resumo-revisao { display: grid; border-top: 1px solid var(--border); }
+.revisao-linha {
+    display: grid; grid-template-columns: minmax(125px,.8fr) minmax(0,1.5fr);
+    gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere; font-size: 13px;
+}
+.revisao-linha strong { color: var(--text-secondary); }
+.revisao-linha span { color: var(--text); }
+.acoes-revisao { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.acoes-revisao button { flex: 1 1 190px; min-height: 46px; }
+.acoes-revisao .botao-secundario {
+    background: rgba(255,255,255,.08); border: 1px solid var(--border-strong); color: var(--text);
+}
+.notificacao {
+    position: sticky; bottom: 16px; z-index: 30; margin: 18px 0; padding: 14px 17px;
+    border: 1px solid var(--primary); border-radius: var(--radius);
+    background: rgba(25,22,24,.97); color: var(--text); box-shadow: var(--shadow-strong);
+    font-size: 13px; animation: fadeIn .25s ease;
+}
+.notificacao--sucesso { border-color: #438d69; }
+.notificacao--aviso { border-color: #bd9149; }
+fieldset, .painel-revisao { scroll-margin-top: 82px; }
+
+@media (max-width: 600px) {
+    .navegacao-etapas { top: 4px; margin-left: -4px; margin-right: -4px; padding: 6px; }
+    .navegacao-etapas a { padding: 9px 10px; font-size: 11px; }
+    .progresso-cabecalho { font-size: 11px; }
+    .pendencias-container ul { display: block; }
+    .pendencias-container li { margin: 3px 0; }
+    .revisao-linha { grid-template-columns: 1fr; gap: 3px; }
+    .acoes-revisao { flex-direction: column; }
+    .acoes-revisao button { width: 100%; }
+}
