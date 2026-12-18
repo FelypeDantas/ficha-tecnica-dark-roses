@@ -44,15 +44,28 @@
             </button>
         </nav>
 
+        <!-- NAVEGAÇÃO RÁPIDA -->
+        <nav class="navegacao-etapas" aria-label="Navegar pelas etapas do cadastro">
+            <a href="#identidade">Identidade</a>
+            <a href="#obra">Obra</a>
+            <a href="#conteudo">Conteúdo</a>
+            <a href="#participacao">Participação</a>
+            <a href="#detalhes">Detalhes</a>
+        </nav>
+
         <!-- PROGRESSO -->
         <section class="progresso-container" aria-label="Progresso do formulário">
-            <div id="barra" role="progressbar"
-                 aria-label="Progresso de preenchimento"
-                 aria-valuemin="0"
-                 aria-valuemax="100"
-                 aria-valuenow="0">
-
+            <div class="progresso-cabecalho">
+                <strong id="progressoTexto">0% concluído</strong>
+                <span id="progressoContagem">0 de 11 itens</span>
+            </div>
+            <div id="barra" role="progressbar" aria-label="Progresso de preenchimento"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div id="progresso"></div>
+            </div>
+            <div class="pendencias-container" aria-live="polite">
+                <p id="pendenciasTitulo">Para concluir seu cadastro:</p>
+                <ul id="pendencias"><li>Preencha os campos obrigatórios.</li></ul>
             </div>
         </section>
 
@@ -60,7 +73,7 @@
         <form id="formFicha">
 
             <!-- IDENTIDADE -->
-            <fieldset>
+            <fieldset id="identidade">
                 <legend>🌹 Identidade</legend>
 
                 <div class="campo">
@@ -100,7 +113,7 @@
             </fieldset>
 
             <!-- OBRA -->
-            <fieldset>
+            <fieldset id="obra">
                 <legend>📖 Sobre a Obra</legend>
 
                 <div class="campo">
@@ -146,7 +159,7 @@
             </fieldset>
 
             <!-- CONTEÚDO SENSÍVEL -->
-            <fieldset>
+            <fieldset id="conteudo">
                 <legend>🔥 Conteúdo Sensível</legend>
 
                 <div class="checkbox-group">
@@ -241,7 +254,7 @@
             </fieldset>
 
             <!-- PARTICIPAÇÃO -->
-            <fieldset>
+            <fieldset id="participacao">
                 <legend>💬 Participação</legend>
 
                 <div class="campo">
@@ -328,7 +341,7 @@
             </fieldset>
 
             <!-- DETALHES TÉCNICOS -->
-            <fieldset>
+            <fieldset id="detalhes">
                 <legend>🔢 Detalhes Técnicos</legend>
 
                 <div class="campo">
@@ -395,15 +408,26 @@
 
             <!-- AÇÕES -->
             <section class="acoes">
-                <button type="button" onclick="
-                    const form = document.getElementById('formFicha');
-                    if (form.reportValidity()) gerar();
-                ">
-                    🌹 Gerar Ficha
+                <button type="button" onclick="iniciarRevisao()">
+                    🌹 Revisar minha ficha
                 </button>
             </section>
-
         </form>
+
+        <!-- REVISÃO ANTES DA GERAÇÃO -->
+        <section id="painelRevisao" class="painel-revisao" hidden>
+            <div class="revisao-cabecalho">
+                <h2>🌹 Revise suas informações</h2>
+                <p>Confira os dados abaixo. Se precisar corrigir algo, volte ao formulário antes de gerar a ficha.</p>
+            </div>
+            <div id="resumoRevisao" class="resumo-revisao"></div>
+            <div class="acoes-revisao">
+                <button type="button" class="botao-secundario" onclick="voltarEditar()">← Voltar e editar</button>
+                <button type="button" onclick="gerar()">Confirmar e gerar ficha 🌹</button>
+            </div>
+        </section>
+
+        <div id="notificacao" class="notificacao" role="status" aria-live="polite" hidden></div>
 
         <!-- RESULTADO -->
         <section
